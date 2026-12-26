@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101813">
+<title>Go Kart — Sirkuit Hutan</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f4e9;--muted:#aab8a9;--lime:#c8f36a;--panel:rgba(15,24,19,.84)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101813;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
+body{display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,24px)}
+.game-shell{width:min(1200px,100%);height:min(820px,100%);display:flex;flex-direction:column;gap:12px;min-height:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:13px;background:var(--lime);color:#182117;display:grid;place-items:center;font-size:23px;box-shadow:0 6px 22px #c8f36a33}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);font-weight:800}.brand h1{font-size:clamp(17px,2vw,23px);line-height:1.1;margin:3px 0 0;letter-spacing:-.04em}.top-actions{display:flex;align-items:center;gap:8px}.icon-btn,.start-btn{border:1px solid #ffffff20;background:#ffffff0b;color:var(--ink);border-radius:12px;padding:10px 14px;font:700 12px inherit;cursor:pointer;transition:.18s}.icon-btn:hover,.start-btn:hover{background:#ffffff18;transform:translateY(-1px)}.icon-btn{width:42px;height:42px;padding:0;font-size:17px}.start-btn{background:var(--lime);border-color:var(--lime);color:#172117;padding:12px 18px;font-weight:850}
+.stage{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid #ffffff22;border-radius:20px;background:#375f35;box-shadow:0 24px 80px #0008,inset 0 1px #ffffff18}.stage canvas{display:block;width:100%;height:100%;touch-action:none}.hud{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.hud-group{display:flex;gap:8px}.stat,.lap-card,.help-card{background:var(--panel);border:1px solid #ffffff20;backdrop-filter:blur(12px);border-radius:13px;padding:9px 13px;box-shadow:0 5px 20px #0003}.stat label,.lap-card label{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}.stat strong{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:10px;margin-left:3px}.lap-card strong{font-size:15px;display:block;margin-top:3px}.help-card{position:absolute;left:14px;bottom:14px;color:#d4dfd1;font-size:11px;line-height:1.6;pointer-events:none}.mini-wrap{position:absolute;right:14px;bottom:14px;width:144px;height:94px;background:var(--panel);border:1px solid #ffffff2a;border-radius:12px;padding:6px;backdrop-filter:blur(12px);pointer-events:none}.mini-wrap canvas{width:100%;height:100%;border-radius:7px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:86px}.control-hint{color:#aab8a9;font-size:11px;line-height:1.5}.control-hint b{color:#ecf3e8}.pedals,.steering{display:flex;align-items:center;gap:10px}.pad-btn{border:1px solid #ffffff28;background:#ffffff12;color:white;border-radius:16px;width:62px;height:58px;font-size:21px;font-weight:900;box-shadow:0 4px #0004;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;transition:transform .08s,background .08s}.pad-btn:active,.pad-btn.pressed{transform:translateY(3px);background:#ffffff2b;box-shadow:0 1px #0004}.pad-btn.gas{width:76px;background:#b8e95e;color:#172117;border-color:#c8f36a;font-size:12px;letter-spacing:.06em}.pad-btn.brake{width:76px;background:#f0bb58;color:#2b2110;border-color:#f0bb58;font-size:12px;letter-spacing:.04em}.overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:linear-gradient(180deg,#0d1712aa,#0d1712df);padding:20px;transition:opacity .2s,visibility .2s}.overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}.modal{width:min(430px,100%);padding:clamp(22px,5vw,36px);background:#15221b;border:1px solid #ffffff23;border-radius:23px;text-align:center;box-shadow:0 24px 80px #0009}.modal .flag{font-size:40px;margin-bottom:8px}.modal .eyebrow{margin-bottom:8px}.modal h2{font-size:clamp(25px,5vw,36px);letter-spacing:-.05em;margin:0 0 10px}.modal p{color:#b9c5b8;font-size:14px;line-height:1.65;margin:0 0 21px}.modal .start-btn{font-size:14px;padding:13px 25px}.keycap{display:inline-grid;place-items:center;padding:2px 6px;min-width:21px;border-radius:5px;border:1px solid #ffffff38;background:#ffffff10;color:#edf3e9;font-size:10px;font-weight:800;margin:0 1px}
+@media(max-width:640px){body{padding:8px}.game-shell{gap:7px}.topbar{min-height:46px}.brand-mark{width:36px;height:36px;border-radius:11px}.top-actions .icon-btn{width:36px;height:36px}.top-actions .start-btn{padding:10px 13px}.stage{border-radius:15px;flex:1}.hud{inset:8px 8px auto}.hud-group{gap:5px}.stat,.lap-card{padding:7px 9px;border-radius:10px}.stat strong{font-size:16px}.stat label,.lap-card label{font-size:8px}.stat small{font-size:8px}.help-card{left:8px;bottom:8px;font-size:9px;padding:7px 9px}.mini-wrap{right:8px;bottom:8px;width:105px;height:70px;padding:4px}.controls{min-height:72px;gap:6px}.control-hint{display:none}.steering,.pedals{gap:7px}.pad-btn{width:55px;height:53px;border-radius:14px}.pad-btn.gas,.pad-btn.brake{width:66px;font-size:11px}}
+@media(max-height:520px) and (orientation:landscape){body{padding:5px}.game-shell{gap:5px}.topbar{min-height:36px}.brand-mark{width:31px;height:31px}.stage{border-radius:12px}.controls{min-height:58px}.pad-btn{height:48px}.help-card{display:none}}
+</style>
+</head>
+<body>
+<main class="game-shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">🏁</div><div><div class="eyebrow">Kart Racing · Indonesia</div><h1>Sirkuit Hutan</h1></div></div>
+    <div class="top-actions"><button class="icon-btn" id="soundBtn" aria-label="Suara">♫</button><button class="icon-btn" id="resetBtn" aria-label="Ulangi balapan">↻</button><button class="start-btn" id="pauseBtn">JEDA</button></div>
+  </header>
+  <section class="stage" aria-label="Permainan go kart">
+    <canvas id="game" aria-label="Sirkuit go kart"></canvas>
+    <div class="hud">
+      <div class="hud-group">
+        <div class="stat"><label>Kecepatan</label><strong id="speed">0</strong><small>km/j</small></div>
+        <div class="stat"><label>Jarak</label><strong id="distance">0</strong><small>m</small></div>
+        <div class="lap-card"><label>Putaran</label><strong id="lap">1 / 3</strong></div>
+      </div>
+    </div>
+    <div class="help-card">Gas: <b>W</b> / <b>↑</b> &nbsp; Rem: <b>S</b> / <b>↓</b><br>Belok: <b>A D</b> / <b>← →</b></div>
+    <div class="mini-wrap"><canvas id="minimap"></canvas></div>
+    <div class="overlay" id="overlay">
+      <div class="modal"><div class="flag" id="modalFlag">🏎️</div><div class="eyebrow" id="modalEyebrow">SELAMAT DATANG DI SIRKUIT</div><h2 id="modalTitle">Siap balapan?</h2><p id="modalText">Kuasai tikungan, hindari rintangan, dan selesaikan 3 putaran secepat mungkin. Tetap di aspal untuk menjaga kecepatan!</p><button class="start-btn" id="modalAction">MULAI BALAPAN&nbsp; →</button></div>
+    </div>
+  </section>
+  <footer class="controls">
+    <div class="steering"><button class="pad-btn" data-control="left" aria-label="Belok kiri">◀</button><button class="pad-btn" data-control="right" aria-label="Belok kanan">▶</button></div>
+    <div class="control-hint">Gunakan tombol atau sentuh kontrol.<br>Rem dan gas bisa dipakai bersamaan untuk drift.</div>
+    <div class="pedals"><button class="pad-btn brake" data-control="brake">REM</button><button class="pad-btn gas" data-control="gas">GAS</button></div>
+  </footer>
+</main>
+<script>
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const mini=document.getElementById('minimap'),mctx=mini.getContext('2d');
+const speedEl=document.getElementById('speed'),distanceEl=document.getElementById('distance'),lapEl=document.getElementById('lap');
+const overlay=document.getElementById('overlay'),modalTitle=document.getElementById('modalTitle'),modalText=document.getElementById('modalText'),modalFlag=document.getElementById('modalFlag'),modalEyebrow=document.getElementById('modalEyebrow'),modalAction=document.getElementById('modalAction'),pauseBtn=document.getElementById('pauseBtn');
+const W=2400,H=1800,ROAD=154,LAPS=3;
+const anchors=[{x:430,y:325},{x:820,y:260},{x:1310,y:300},{x:1760,y:420},{x:2040,y:700},{x:2100,y:1050},{x:1920,y:1360},{x:1570,y:1510},{x:1190,y:1450},{x:930,y:1580},{x:570,y:1510},{x:300,y:1260},{x:260,y:920},{x:350,y:660}];
+function catmull(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return{x:.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),y:.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3)}}
+const path=[];for(let i=0;i<anchors.length;i++){for(let j=0;j<20;j++){const p=catmull(anchors[(i-1+anchors.length)%anchors.length],anchors[i],anchors[(i+1)%anchors.length],anchors[(i+2)%anchors.length],j/20);path.push(p)}}
+const centerLength=path.reduce((sum,p,i)=>sum+Math.hypot(p.x-path[(i-1+path.length)%path.length].x,p.y-path[(i-1+path.length)%path.length].y),0);
+const props=[];let seed=173;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+// Decorative forest, paddock buildings, and trackside barriers.
+for(let i=0;i<190;i++){const x=50+rand()*(W-100),y=55+rand()*(H-110);let nearest=Infinity;for(let k=0;k<path.length;k+=4)nearest=Math.min(nearest,Math.hypot(x-path[k].x,y-path[k].y));if(nearest>ROAD*.78)props.push({type:rand()<.84?'tree':'bush',x,y,r:15+rand()*12,tone:Math.floor(rand()*3)})}
+for(const b of [{x:650,y:565,w:148,h:74,c:'#d7d1b4'},{x:930,y:570,w:118,h:62,c:'#bb7350'},{x:1285,y:615,w:180,h:77,c:'#d2c99e'},{x:1560,y:650,w:126,h:70,c:'#ca785a'}])props.push({type:'building',...b});
+// Tire stacks and cones live near the infield edge as visible, avoidable hazards.
+const hazards=[];for(const [x,y] of [[1160,455],[1204,447],[1248,439],[1265,1070],[1310,1080],[1355,1090],[740,1120],[780,1115],[820,1110],[1770,1060],[1810,1050]])hazards.push({x,y,r:17,type:'tire'});
+for(const [x,y] of [[865,490],[895,483],[925,478],[1730,1180],[1700,1192],[1670,1203]])hazards.push({x,y,r:11,type:'cone'});
+const spawn=path[4],spawnNext=path[5];
+const kart={x:spawn.x,y:spawn.y,vx:0,vy:0,angle:Math.atan2(spawnNext.y-spawn.y,spawnNext.x-spawn.x),r:14};
+let camera={x:0,y:0},running=false,paused=false,finished=false,muted=true,elapsed=0,lap=1,lastProgress=4/path.length,lapTime=0,bestLap=0,trackDist=0,collisionFlash=0,audioCtx=null,engineOsc=null,engineGain=null;
+const keys={left:false,right:false,gas:false,brake:false};
+function nearestTrack(x,y){let best=Infinity,index=0;for(let i=0;i<path.length;i++){const d=(x-path[i].x)**2+(y-path[i].y)**2;if(d<best){best=d;index=i}}return{distance:Math.sqrt(best),index}}
+function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);const mr=mini.getBoundingClientRect();mini.width=Math.max(1,Math.round(mr.width*dpr));mini.height=Math.max(1,Math.round(mr.height*dpr));mctx.setTransform(dpr,0,0,dpr,0,0)}
+window.addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);resize();
+function drawTrack(c){c.beginPath();path.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath()}
+function drawWorld(){const cw=canvas.clientWidth,ch=canvas.clientHeight;if(!cw||!ch)return;const dpr=Math.min(devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+ const scale=Math.min(cw/790,ch/535,1.15);const viewW=cw/scale,viewH=ch/scale;camera.x=Math.max(viewW/2,Math.min(W-viewW/2,kart.x));camera.y=Math.max(viewH/2,Math.min(H-viewH/2,kart.y));ctx.save();ctx.translate(cw/2-camera.x*scale,ch/2-camera.y*scale);ctx.scale(scale,scale);
+ ctx.fillStyle='#477943';ctx.fillRect(0,0,W,H);
+ // subtle, stable grass speckle
+ for(let i=0;i<390;i++){const x=(i*7919)%W,y=(i*4217)%H;ctx.fillStyle=i%3?'#57864d':'#3e703b';ctx.globalAlpha=.35;ctx.fillRect(x,y,3,7)}ctx.globalAlpha=1;
+ // outer shoulder, dark edge, asphalt, and soft road highlights
+ ctx.lineCap='round';ctx.lineJoin='round';drawTrack(ctx);ctx.strokeStyle='#c7b98b';ctx.lineWidth=ROAD+30;ctx.stroke();drawTrack(ctx);ctx.strokeStyle='#252a29';ctx.lineWidth=ROAD+15;ctx.stroke();drawTrack(ctx);ctx.strokeStyle='#414745';ctx.lineWidth=ROAD;ctx.stroke();
+ // kerbs in short red/cream dashes along each road edge
+ for(let i=0;i<path.length;i+=5){const p=path[i],a=path[(i+1)%path.length],dx=a.x-p.x,dy=a.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+nx*side*(ROAD/2-3),p.y+ny*side*(ROAD/2-3));ctx.lineTo(p.x+nx*side*(ROAD/2+8),p.y+ny*side*(ROAD/2+8));ctx.strokeStyle=(Math.floor(i/5)%2)?'#eee9d9':'#d94c3e';ctx.lineWidth=5;ctx.stroke()}}
+ drawTrack(ctx);ctx.setLineDash([25,30]);ctx.strokeStyle='#d5d3c5';ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+ // start/finish stripe at the grid
+ const start=path[0],tangent=path[1],ang=Math.atan2(tangent.y-start.y,tangent.x-start.x);ctx.save();ctx.translate(start.x,start.y);ctx.rotate(ang);for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#171a18':'#f3f1df';ctx.fillRect(-8,-ROAD/2+i*ROAD/8,16,ROAD/8)}ctx.restore();
+ drawProps();drawHazards();drawKart();ctx.restore();drawMini();
+}
+function drawProps(){for(const p of props){if(p.type==='tree'){ctx.fillStyle='#1f4429';ctx.beginPath();ctx.ellipse(p.x+4,p.y+9,p.r*1.05,p.r*.7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=['#28613a','#347446','#245b34'][p.tone];ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5e9a55';ctx.beginPath();ctx.arc(p.x-p.r*.28,p.y-p.r*.28,p.r*.43,0,Math.PI*2);ctx.fill()}else if(p.type==='bush'){ctx.fillStyle='#2e693a';ctx.beginPath();ctx.arc(p.x,p.y,p.r*.75,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4b8749';ctx.beginPath();ctx.arc(p.x-5,p.y-4,p.r*.38,0,Math.PI*2);ctx.fill()}else{ctx.fillStyle='#0005';ctx.fillRect(p.x+5,p.y+6,p.w,p.h);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#664c3d';ctx.fillRect(p.x+p.w*.42,p.y+p.h*.48,p.w*.17,p.h*.52);ctx.fillStyle='#b8d5ca';for(let j=0;j<3;j++)ctx.fillRect(p.x+12+j*34,p.y+12,19,14);ctx.fillStyle='#4d534b';ctx.fillRect(p.x-4,p.y-8,p.w+8,12)}}}
+function drawHazards(){for(const h of hazards){if(h.type==='tire'){ctx.fillStyle='#121514';ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#4a4e4b';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#292d2b';ctx.beginPath();ctx.arc(h.x,h.y,5,0,Math.PI*2);ctx.fill()}else{ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(h.x+3,h.y+7,8,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f06a37';ctx.beginPath();ctx.moveTo(h.x,h.y-11);ctx.lineTo(h.x+8,h.y+8);ctx.lineTo(h.x-8,h.y+8);ctx.closePath();ctx.fill();ctx.fillStyle='#f3e8ce';ctx.fillRect(h.x-5,h.y+1,10,3)}}}
+function drawKart(){ctx.save();ctx.translate(kart.x,kart.y);ctx.rotate(kart.angle);ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,6,23,14,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#131817';ctx.fillRect(-18,-14,12,7);ctx.fillRect(7,-14,12,7);ctx.fillRect(-18,8,12,7);ctx.fillRect(7,8,12,7);ctx.fillStyle='#e64e35';ctx.beginPath();ctx.roundRect(-20,-10,40,20,7);ctx.fill();ctx.fillStyle='#ff7651';ctx.beginPath();ctx.roundRect(-5,-8,17,16,5);ctx.fill();ctx.fillStyle='#283638';ctx.beginPath();ctx.ellipse(3,0,6,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0c7';ctx.fillRect(14,-6,4,4);ctx.fillRect(14,2,4,4);ctx.fillStyle='#36302c';ctx.beginPath();ctx.arc(-9,0,5,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawMini(){const w=mini.clientWidth,h=mini.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,2);mctx.setTransform(dpr,0,0,dpr,0,0);mctx.clearRect(0,0,w,h);mctx.fillStyle='#315b37';mctx.fillRect(0,0,w,h);const sx=(w-8)/W,sy=(h-8)/H,s=Math.min(sx,sy);mctx.save();mctx.translate((w-W*s)/2,(h-H*s)/2);mctx.beginPath();path.forEach((p,i)=>i?mctx.lineTo(p.x*s,p.y*s):mctx.moveTo(p.x*s,p.y*s));mctx.closePath();mctx.strokeStyle='#252a29';mctx.lineWidth=ROAD*s;mctx.lineJoin='round';mctx.stroke();mctx.strokeStyle='#c8c0a3';mctx.lineWidth=2;mctx.stroke();mctx.fillStyle='#ff7052';mctx.beginPath();mctx.arc(kart.x*s,kart.y*s,3.8,0,Math.PI*2);mctx.fill();mctx.restore()}
+function keydown(e){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true;if(k==='arrowup'||k==='w')keys.gas=true;if(k==='arrowdown'||k==='s')keys.brake=true;if(k===' '&&!e.repeat)togglePause()}
+function keyup(e){const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false;if(k==='arrowup'||k==='w')keys.gas=false;if(k==='arrowdown'||k==='s')keys.brake=false}
+window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+document.querySelectorAll('[data-control]').forEach(btn=>{const key=btn.dataset.control;const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('pressed');btn.setPointerCapture?.(e.pointerId)};const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('pressed')};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up)});
+function begin(){running=true;paused=false;finished=false;overlay.classList.add('hidden');pauseBtn.textContent='JEDA';lastFrame=performance.now()}
+function togglePause(){if(finished)return;if(!running){begin();return}paused=!paused;pauseBtn.textContent=paused?'LANJUT':'JEDA';if(paused){showModal('⏸️','BALAPAN DIJEDA','Jeda sejenak','Balapan menunggu. Siap kembali ke lintasan?','LANJUTKAN →',begin)}else overlay.classList.add('hidden')}
+function showModal(flag,eyebrow,title,text,action,callback){modalFlag.textContent=flag;modalEyebrow.textContent=eyebrow;modalTitle.textContent=title;modalText.textContent=text;modalAction.textContent=action;modalAction.onclick=callback;overlay.classList.remove('hidden')}
+function reset(){kart.x=spawn.x;kart.y=spawn.y;kart.vx=kart.vy=0;kart.angle=Math.atan2(spawnNext.y-spawn.y,spawnNext.x-spawn.x);elapsed=lapTime=trackDist=0;lap=1;lastProgress=4/path.length;bestLap=0;running=false;paused=false;finished=false;pauseBtn.textContent='JEDA';updateHud();showModal('🏎️','SELAMAT DATANG DI SIRKUIT','Siap balapan?','Kuasai tikungan, hindari rintangan, dan selesaikan 3 putaran secepat mungkin. Tetap di aspal untuk menjaga kecepatan!','MULAI BALAPAN  →',begin)}
+function replay(){reset();begin()}
+function toggleSound(e){if(!audioCtx&&window.AudioContext){audioCtx=new AudioContext();engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();engineOsc.type='triangle';engineOsc.frequency.value=55;engineGain.gain.value=0;engineOsc.connect(engineGain);engineGain.connect(audioCtx.destination);engineOsc.start()}muted=!muted;if(audioCtx){audioCtx.resume();engineGain.gain.setTargetAtTime(muted?0:.025,audioCtx.currentTime,.12)}e.currentTarget.textContent=muted?'♫':'♪';e.currentTarget.style.color=muted?'':'var(--lime)'}
+modalAction.onclick=begin;pauseBtn.addEventListener('click',togglePause);document.getElementById('resetBtn').addEventListener('click',reset);document.getElementById('soundBtn').addEventListener('click',toggleSound);
+function updateHud(){speedEl.textContent=Math.round(Math.hypot(kart.vx,kart.vy)*7);distanceEl.textContent=Math.floor(trackDist/10);lapEl.textContent=`${Math.min(lap,LAPS)} / ${LAPS}`}
+let lastFrame=performance.now();
+function update(dt){if(!running||paused||finished)return;elapsed+=dt;lapTime+=dt;const speed=Math.hypot(kart.vx,kart.vy);const forwardX=Math.cos(kart.angle),forwardY=Math.sin(kart.angle);const steer=(keys.right?1:0)-(keys.left?1:0);const surface=nearestTrack(kart.x,kart.y);const onRoad=surface.distance<ROAD*.49;
+ if(keys.gas){kart.vx+=forwardX*250*dt;kart.vy+=forwardY*250*dt}if(keys.brake){kart.vx-=forwardX*330*dt;kart.vy-=forwardY*330*dt}
+ const max=onRoad?350:115;const current=Math.hypot(kart.vx,kart.vy);if(current>max){kart.vx*=max/current;kart.vy*=max/current}
+ if(speed>.7){kart.angle+=steer*2.35*dt*Math.min(1,speed/65)*(kart.vx*forwardX+kart.vy*forwardY>=0?1:-1)}
+ const drag=onRoad?Math.pow(.985,dt*60):Math.pow(.93,dt*60);kart.vx*=drag;kart.vy*=drag;if(!keys.gas&&!keys.brake){kart.vx*=Math.pow(.995,dt*60);kart.vy*=Math.pow(.995,dt*60)}
+ // Kart grip: velocity gently aligns with the nose while still allowing a controlled slide.
+ const along=kart.vx*forwardX+kart.vy*forwardY,grip=onRoad?.08:.025;kart.vx+=(forwardX*along-kart.vx)*grip;kart.vy+=(forwardY*along-kart.vy)*grip;
+ kart.x+=kart.vx*dt;kart.y+=kart.vy*dt;
+ // Keep the kart inside the world; the lawn slows it down noticeably.
+ kart.x=Math.max(35,Math.min(W-35,kart.x));kart.y=Math.max(35,Math.min(H-35,kart.y));
+ for(const h of hazards){const dx=kart.x-h.x,dy=kart.y-h.y,d=Math.hypot(dx,dy);if(d<h.r+kart.r){const nx=dx/(d||1),ny=dy/(d||1);kart.x=h.x+nx*(h.r+kart.r);kart.y=h.y+ny*(h.r+kart.r);kart.vx=nx*70+kart.vx*.15;kart.vy=ny*70+kart.vy*.15;collisionFlash=.18}}
+ if(collisionFlash>0)collisionFlash-=dt;
+ const progress=surface.index/path.length;if(lastProgress>.83&&progress<.17&&speed>25){lap++;bestLap=bestLap?Math.min(bestLap,lapTime):lapTime;lapTime=0;if(lap>LAPS){finished=true;running=false;const time=(elapsed/60|0)+':'+(elapsed%60).toFixed(2).padStart(5,'0');showModal('🏆','BALAPAN SELESAI','Juara sirkuit!','Kamu menyelesaikan 3 putaran dalam '+time+'. Mau coba pecahkan rekor waktumu?','BALAP LAGI  →',replay)}}lastProgress=progress;
+ trackDist+=speed*dt;updateHud()}
+function frame(now){const dt=Math.min(.04,(now-lastFrame)/1000);lastFrame=now;update(dt);if(engineOsc&&audioCtx&&!muted)engineOsc.frequency.setTargetAtTime(48+Math.hypot(kart.vx,kart.vy)*.38,audioCtx.currentTime,.08);drawWorld();if(collisionFlash>0){ctx.setTransform(Math.min(devicePixelRatio||1,2),0,0,Math.min(devicePixelRatio||1,2),0,0);ctx.fillStyle=`rgba(255,90,55,${collisionFlash*.45})`;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
